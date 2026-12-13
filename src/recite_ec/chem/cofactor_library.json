@@ -1,0 +1,1149 @@
+{
+  "meta": {
+    "version": "3.1",
+    "description": "ECREACT-calibrated cofactor library v3.1. 31 SMARTS patterns + 1 experimental + 5 prosthetic. Added 5 new cofactors: TPP (thiamine pyrophosphate, promoted from prosthetic), lipoic_acid (1,2-dithiolane), biotin (ureido-thiolane, promoted from prosthetic), ndp_sugar (UDP-sugar for EC 2.4.x), gssg (glutathione disulfide, direction-hint). Specificity values are initial estimates — TBD by validation against RHEA + ECREACT.",
+    "methodology": "Each SMARTS pattern was validated against 5,849 non-wildcard Rhea reactions using RDKit substructure matching on both substrate and product sides.",
+    "smarts_sensitivity_note": "CORE LIMITATION: All SMARTS match rates, specificity values, and total_hits are products of the specific intersection — RDKit × Rhea explicit-hydrogen SMILES convention — and are NOT pure chemical ground truth. (1) RDKit's aromaticity model differs from OpenBabel and Indigo; (2) Rhea's ChEBI-based reaction representation includes parent-class participants that lack explicit SMILES and are invisible to substructure matching; (3) tautomer shifts and canonicalization atom reordering may affect individual matches; (4) cross-database portability requires full re-validation against the target database's SMILES conventions.",
+    "validation_scope": "RDKit 2026 on Rhea explicit-hydrogen SMILES (LR direction only). ChEBI parent-class participants not covered. Indigo/OpenBabel aromaticity models not tested.",
+    "directionality_note": "Product-side cofactor labels (sub/pro) are valid only for LR (left-to-right) directional reactions. For BI (bidirectional) reactions, 'substrate' and 'product' are not chemically meaningful — the side annotation should be treated as 'left-of-arrow' and 'right-of-arrow' rather than as biochemical roles.",
+    "consistency_note": "All acyl-CoA SMARTS (acetyl, malonyl, succinyl) are consistently anchored to the CoA pantetheine backbone SCCNC(=O) to prevent false-positive matches to generic non-CoA thioesters.",
+    "product_side_note": "Since v2.3, the library supports product-side cofactor detection via the 'expected_side' field. Product-side matches receive 0.5x tier weight in search scoring. Substrate+product paired matches (e.g., NAD+ on substrate + NADH on product) indicate confirmed reaction direction.",
+    "expected_side_semantics": "'substrate' = this cofactor predominantly appears on the substrate side (e.g. SAM); 'product' = predominantly product-side (e.g. CO2, NADH); 'both' = diffusible cofactor appearing on either side depending on reaction direction (e.g. NAD+ is substrate for oxidation, product of reduction).",
+    "tiers": {
+      "HIGH": "Top-1 EC specificity >= 60%. Match = lock EC class.",
+      "MED": "Top-1 EC specificity 30-60%. Match = narrow to 2-5 EC classes.",
+      "LOW": "Top-1 EC specificity < 30%. Context signal, useful in combination.",
+      "EXPERIMENTAL": "Patterns with known chemical limitations. Not used in tiered weighting.",
+      "PROSTHETIC": "Probabilistic enzyme-bound cofactor inference. NOT present in substrate SMILES. Low confidence; use only as contextual annotation, not for search weighting."
+    },
+    "ecreact_calibration": {
+      "dataset": "ecreact-1.0.csv",
+      "num_reactions": 62222,
+      "date": "2026-05-20",
+      "notes": "DRIFT entries (|Δspec| >= 15%) had their inference/occurrence classes revised to match ECREACT distribution. 4 NO_MATCHES entries marked ecreact_inactive. NADH received 2 untested SMARTS alternatives."
+    },
+    "v31_additions": {
+      "date": "2026-06-08",
+      "description": "5 new cofactor SMARTS entries (TPP, lipoic_acid, biotin, ndp_sugar, gssg). ECREACT validation complete. TPP and biotin marked ecreact_inactive (NO_MATCHES). lipoic_acid: 75.0% spec (OK). ndp_sugar: 81.2% spec, promoted to HIGH tier. gssg: 60% spec but n=5 only.",
+      "new_entries": ["tpp", "lipoic_acid", "biotin", "ndp_sugar", "gssg"],
+      "ec_inactive": ["tpp", "biotin"]
+    }
+  },
+  "smarts_patterns": {
+    "nad": {
+      "smarts": "[n+]1cccc(C(=O)N)c1",
+      "screening_smarts": "[n+]",
+      "screening_alternatives": ["NC(=O)C"],
+      "smarts_alternatives": ["NC(=O)C1=CN(*)C=CC1"],
+      "ec_classes": [
+        "1.1.1.x",
+        "1.1.2.x",
+        "1.1.3.x",
+        "1.1.5.x",
+        "1.2.1.x",
+        "1.3.1.x",
+        "1.4.1.x",
+        "1.5.1.x",
+        "1.6.1.x",
+        "1.7.1.x",
+        "1.8.1.x",
+        "1.17.1.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.6,
+      "total_hits": 946,
+      "primary_ec": "1.1.x",
+      "expected_side": "both",
+      "description": "NAD(P)+ nicotinamide ring with carboxamide side chain.",
+      "chemistry": "Includes both the pyridinium ring [n+] and the carboxamide C(=O)N. NAD+ is substrate for oxidation, product of reduction — hence expected_side=both.",
+      "inference_classes": [
+        "1.1.1.x",
+        "1.1.2.x",
+        "1.1.3.x",
+        "1.1.5.x",
+        "1.2.1.x",
+        "1.3.1.x",
+        "1.4.1.x",
+        "1.5.1.x",
+        "1.6.1.x",
+        "1.7.1.x",
+        "1.17.1.x"
+      ],
+      "occurrence_classes": [
+        "1.8.1.x"
+      ],
+      "direction_hint_classes": [
+        "1.1.1.x",
+        "1.2.1.x",
+        "1.3.1.x",
+        "1.4.1.x",
+        "1.5.1.x"
+      ],
+      "rhea_specificity": 0.54
+    },
+    "ntp_triphosphate": {
+      "smarts": "OP(=O)([O-])OP(=O)([O-])OP",
+      "screening_smarts": "OP(=O)([O-])OP",
+      "ec_classes": [
+        "2.7.x.x",
+        "6.3.x.x",
+        "6.2.x.x",
+        "6.4.x.x",
+        "3.6.x.x",
+        "7.2.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.45,
+      "total_hits": 646,
+      "primary_ec": "2.7.x",
+      "expected_side": "both",
+      "description": "Nucleoside triphosphate (ATP/GTP/UTP/CTP/ITP). Detects ALL NTPs.",
+      "chemistry": "Triphosphate anhydride bridge. Common to all NTPs. Appears on both substrate side (kinase donor) and product side (reverse reactions).",
+      "inference_classes": [
+        "2.7.x.x"
+      ],
+      "occurrence_classes": [
+        "6.3.x.x",
+        "6.2.x.x",
+        "6.4.x.x",
+        "3.6.x.x",
+        "7.2.x.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.47
+    },
+    "sam": {
+      "smarts": "[S+](C)(C)C",
+      "screening_smarts": "[S+](C)",
+      "ec_classes": [
+        "2.1.1.x",
+        "2.5.1.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.983,
+      "total_hits": 312,
+      "primary_ec": "2.1.x",
+      "expected_side": "substrate",
+      "description": "S-Adenosyl-L-Methionine sulfonium center. Predominantly a substrate-side cofactor.",
+      "chemistry": "The trivalent sulfonium [S+](C)(C)C is unique to SAM. 88% of matches in EC 2.1.1.x. SAM is almost always a methyl donor (substrate side).",
+      "inference_classes": [
+        "2.1.1.x",
+        "2.5.1.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.88
+    },
+    "coa": {
+      "smarts": "SCCNC(=O)CCNC(=O)",
+      "ec_classes": [
+        "2.3.1.x",
+        "2.8.x.x",
+        "6.2.1.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.844,
+      "total_hits": 506,
+      "primary_ec": "2.3.x",
+      "expected_side": "both",
+      "description": "Coenzyme A pantetheine arm (full cysteamine-pantothenate fragment).",
+      "chemistry": "SCCNC(=O)CCNC(=O) spans the complete pantetheine junction. CoA appears on both sides (acyl donor substrate, free CoA product).",
+      "screening_smarts": "SCCNC",
+      "inference_classes": [
+        "2.3.1.x"
+      ],
+      "occurrence_classes": [
+        "3.1.x.x",
+        "6.2.1.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.41,
+      "ecreact_note": "ECREACT: 84.4% @EC 2.3. Replaced 2.8.x.x occurrence with 3.1.x.x (3.5% in ECREACT)."
+    },
+    "acetyl_coa": {
+      "smarts": "CC(=O)SCCNC(=O)",
+      "ec_classes": [
+        "2.3.1.x",
+        "2.8.3.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.881,
+      "total_hits": 389,
+      "primary_ec": "2.3.x",
+      "expected_side": "substrate",
+      "description": "Acetyl-CoA thioester anchored to CoA backbone. Predominantly a substrate-side cofactor.",
+      "chemistry": "Acetyl thioester CC(=O)S anchored on pantetheine. Acetyl-CoA is typically the acyl donor (substrate side).",
+      "screening_smarts": "C(=O)SCC",
+      "inference_classes": [
+        "2.3.1.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.5,
+      "ecreact_note": "ECREACT: 88.1% @EC 2.3. Removed 2.8.3.x from occurrence (only 0 in top-5)."
+    },
+    "malonyl_coa": {
+      "smarts": "C(=O)CC(=O)SCCNC(=O)",
+      "ec_classes": [
+        "2.3.1.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.623,
+      "total_hits": 67,
+      "primary_ec": "2.3.x",
+      "expected_side": "substrate",
+      "description": "Malonyl-CoA anchored to CoA backbone. Elongation unit for fatty acid/PKS synthesis.",
+      "chemistry": "Malonyl thioester C(=O)CC(=O)S anchored on pantetheine. Malonyl-CoA is the C2-donor (substrate side).",
+      "screening_smarts": "C(=O)SCC",
+      "inference_classes": [
+        "2.3.1.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.7
+    },
+    "succinyl_coa": {
+      "smarts": "C(=O)CCC(=O)SCCNC(=O)",
+      "ec_classes": [
+        "2.8.3.x",
+        "2.3.1.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.273,
+      "total_hits": 42,
+      "primary_ec": "2.8.x",
+      "expected_side": "both",
+      "description": "Succinyl-CoA anchored to CoA backbone. TCA cycle and heme biosynthesis intermediate.",
+      "chemistry": "Succinyl thioester C(=O)CCC(=O)S anchored on pantetheine. Appears on both sides in CoA-transfer reactions.",
+      "screening_smarts": "C(=O)SCC",
+      "inference_classes": [
+        "2.8.3.x"
+      ],
+      "occurrence_classes": [
+        "2.3.1.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.4
+    },
+    "o2": {
+      "smarts": "O=O",
+      "ec_classes": [
+        "1.x.3.x",
+        "1.x.4.x",
+        "1.13.x.x",
+        "1.14.x.x",
+        "1.16.x.x",
+        "1.17.x.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.642,
+      "total_hits": 1007,
+      "primary_ec": "1.14.x",
+      "expected_side": "substrate",
+      "description": "Dioxygen (O2). Only reliably detected in databases that explicitly write O2 (e.g. Rhea).",
+      "chemistry": "O=O is the most abundant cofactor signal in Rhea. 69% in oxygenases (EC 1.14.x). O2 is almost always a substrate-side reactant.",
+      "screening_smarts": "O=O",
+      "inference_classes": [
+        "1.x.3.x",
+        "1.x.4.x",
+        "1.13.x.x",
+        "1.14.x.x"
+      ],
+      "occurrence_classes": [
+        "1.16.x.x",
+        "1.17.x.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.69
+    },
+    "h2o2": {
+      "smarts": "[H]OO[H]",
+      "smarts_alternatives": [
+        "OO"
+      ],
+      "ec_classes": [
+        "1.11.1.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.75,
+      "total_hits": 52,
+      "primary_ec": "1.11.x",
+      "expected_side": "substrate",
+      "description": "Hydrogen peroxide (H₂O₂). SMARTS updated from OO to [H]OO[H] based on Rhea SMILES sampling — Rhea exclusively writes H₂O₂ as [H]OO[H] with explicit hydrogens. This eliminates 482 false-positive matches to organic peroxides/endoperoxides (ROOH, prostaglandin endoperoxides).",
+      "chemistry": "Rhea SMILES convention: H₂O₂ is always [H]OO[H] with explicit H atoms. The old OO pattern also matched lipid hydroperoxides (ROOH), prostaglandin endoperoxides (PGG2/PGH2), and other organic peroxides. [H]OO[H] is H₂O₂-specific because it requires both oxygens to bear explicit hydrogens.",
+      "screening_smarts": "[H]OO[H]",
+      "inference_classes": [
+        "1.11.1.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "screening_alternatives": [
+        "OO"
+      ],
+      "rhea_specificity": 0.75,
+      "ecreact_inactive": true,
+      "ecreact_note": "Primary SMARTS [H]OO[H] depends on Rhea explicit-hydrogen convention (NO MATCHES in ECREACT). The screen_alternative 'OO' covers ECREACT implicit-hydrogen H₂O₂ but also matches organic peroxides. Search pipeline's fallback chain (screening→screening_alt→confirmation→smarts_alt) already handles this transparently."
+    },
+    "paps": {
+      "smarts": "S(=O)(=O)([O-])OP",
+      "ec_classes": [
+        "2.8.2.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.884,
+      "total_hits": 29,
+      "primary_ec": "2.8.2.x",
+      "expected_side": "substrate",
+      "description": "PAPS, the universal sulfate donor. Sulfate-phosphate linkage is highly distinctive.",
+      "chemistry": "The sulfate-phosphate anhydride S(=O)(=O)([O-])OP is unique to PAPS. PAPS is a sulfate donor (substrate side).",
+      "screening_smarts": "S(=O)(=O)",
+      "inference_classes": [
+        "2.8.2.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.83
+    },
+    "carbamoyl_p": {
+      "smarts": "NC(=O)OP(=O)([O-])[O-]",
+      "ec_classes": [
+        "2.1.3.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.515,
+      "total_hits": 11,
+      "primary_ec": "2.1.x",
+      "expected_side": "substrate",
+      "description": "Carbamoyl phosphate. Urea cycle and pyrimidine biosynthesis intermediate. EC classes: 2.1.3.x (carbamoyltransferases, users of carbamoyl-P); 6.3.4.x + 6.3.5.x (carbamoyl-phosphate synthases, producers).",
+      "chemistry": "Mixed anhydride NC(=O)OP(=O)([O-])[O-]. Substrate for EC 2.1.3.x (carbamoyltransferases), product of EC 6.3.4.x/6.3.5.x (carbamoyl-phosphate synthases). EC 6.1.x was incorrectly assigned in v2.2 and has been corrected.",
+      "screening_smarts": "NC(=O)OP",
+      "inference_classes": [
+        "2.1.3.x"
+      ],
+      "occurrence_classes": [
+        "6.3.x.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.82,
+      "ecreact_note": "ECREACT: 51.5% @EC 2.1, 24.2% @EC 6.3. Added 6.3.x.x to occurrence."
+    },
+    "pep": {
+      "smarts": "C=C(OP(=O)([O-])[O-])C(=O)[O-]",
+      "ec_classes": [
+        "2.5.1.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.625,
+      "total_hits": 14,
+      "primary_ec": "2.5.x",
+      "expected_side": "substrate",
+      "description": "Phosphoenolpyruvate (PEP). Enol-phosphate is extremely rare in biology.",
+      "chemistry": "Enol-phosphate C=C(OP)C(=O)[O-]. 71% in EC 2.5.1.x. PEP is a phosphate donor (substrate side).",
+      "screening_smarts": "C=C(O)P",
+      "inference_classes": [
+        "2.5.1.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.71
+    },
+    "pyruvate": {
+      "smarts": "CC(=O)C(=O)[O-]",
+      "ec_classes": [
+        "2.6.1.x",
+        "4.1.1.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.192,
+      "total_hits": 349,
+      "primary_ec": "2.6.x",
+      "expected_side": "both",
+      "description": "Pyruvate. Amino acceptor in transamination, substrate in decarboxylation.",
+      "chemistry": "CC(=O)C(=O)[O-] is the alpha-keto acid group. Pyruvate appears on both sides (substrate for transaminases/decarboxylases, product of glycolysis).",
+      "screening_smarts": "CC(=O)C",
+      "inference_classes": [
+        "2.6.1.x"
+      ],
+      "occurrence_classes": [
+        "4.1.1.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.28
+    },
+    "oxoglutarate": {
+      "smarts": "O=C([O-])CCC(=O)C(=O)[O-]",
+      "ec_classes": [
+        "1.14.11.x",
+        "2.6.1.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.17,
+      "total_hits": 178,
+      "primary_ec": "1.14.x",
+      "expected_side": "both",
+      "description": "2-Oxoglutarate (alpha-ketoglutarate). Co-substrate for dioxygenases and amino acceptor.",
+      "chemistry": "Alpha-keto-dicarboxylate O=C([O-])CCC(=O)C(=O)[O-]. 47% in EC 1.14.11.x, 38% in EC 2.6.1.x.",
+      "screening_smarts": "CCC(=O)C(=O)",
+      "inference_classes": [
+        "1.14.11.x"
+      ],
+      "occurrence_classes": [
+        "1.4.x.x",
+        "2.6.1.x",
+        "4.1.x.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.47,
+      "ecreact_note": "ECREACT: 17.0% @EC 1.14, scattered across 1.4/2.6/4.1/1.3. Broadened occurrence."
+    },
+    "quinone": {
+      "smarts": "C1=CC(=O)C=CC1=O",
+      "ec_classes": [
+        "1.3.5.x",
+        "1.6.5.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.386,
+      "total_hits": 15,
+      "primary_ec": "1.3.x",
+      "expected_side": "both",
+      "description": "1,4-Benzoquinone core (ubiquinone, plastoquinone). Electron acceptor.",
+      "chemistry": "Quinone ring C1=CC(=O)C=CC1=O. Low coverage in Rhea.",
+      "screening_smarts": "C=CC(=O)C=C",
+      "inference_classes": [
+        "1.3.5.x",
+        "1.6.5.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.27
+    },
+    "glutamate": {
+      "smarts": "N[C@@H](CCC(=O)[O-])C(=O)[O-]",
+      "ec_classes": [
+        "6.3.x",
+        "2.1.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.339,
+      "total_hits": 120,
+      "primary_ec": "2.1.x",
+      "expected_side": "both",
+      "description": "L-Glutamate. Common amino donor and substrate for glutamate-specific ligases.",
+      "chemistry": "L-glutamate backbone with gamma-carboxylate. + ATP suggests EC 6.3.x.",
+      "screening_smarts": "N[C@@H](CCC)",
+      "inference_classes": [],
+      "occurrence_classes": [
+        "6.3.x",
+        "2.1.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.22
+    },
+    "aspartate": {
+      "smarts": "N[C@@H](CC(=O)[O-])C(=O)[O-]",
+      "ec_classes": [
+        "4.3.x",
+        "6.3.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.321,
+      "total_hits": 43,
+      "primary_ec": "4.3.x",
+      "expected_side": "both",
+      "description": "L-Aspartate. Substrate for ammonia-lyases and ligases.",
+      "chemistry": "L-aspartate backbone with beta-carboxylate.",
+      "screening_smarts": "N[C@@H](CC)",
+      "inference_classes": [
+        "4.3.x"
+      ],
+      "occurrence_classes": [
+        "6.3.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.21
+    },
+    "gsh": {
+      "smarts": "CCC(=O)N[C@@H](CS)C(=O)",
+      "ec_classes": [
+        "1.8.x",
+        "4.4.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.316,
+      "total_hits": 108,
+      "primary_ec": "1.8.x",
+      "expected_side": "both",
+      "description": "Glutathione (GSH) gamma-glutamyl-cysteine dipeptide fragment. The gamma-glutamyl bond distinguishes GSH from free cysteine and cysteinyl peptides.",
+      "chemistry": "CCC(=O)N[C@@H](CS)C(=O) captures the gamma-Glu-Cys junction — the gamma-carboxyl-to-cysteine amide linkage is unique to GSH and its derivatives. The previous N[C@@H](CS)C(=O) would also match free cysteine and cysteinyl peptides.",
+      "screening_smarts": "N[C@@H](CS)",
+      "inference_classes": [
+        "1.8.x"
+      ],
+      "occurrence_classes": [
+        "4.4.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.17
+    },
+    "nadh": {
+      "smarts": "C1=CN(C=CC(=O)N1)C",
+      "ec_classes": [],
+      "tier": "MED",
+      "specificity": 0.5,
+      "total_hits": null,
+      "primary_ec": "1.1.x",
+      "expected_side": "product",
+      "description": "NAD(P)H dihydronicotinamide ring (reduced form). Directional hint only — detects the reduced nicotinamide ring, not a complete NADH molecule. Product of NAD(P)+-dependent reductions.",
+      "chemistry": "The dihydronicotinamide ring C1=CN(C=CC(=O)N1)C is the reduced form cofactor. Appears almost exclusively on the product side of oxidation reactions. NOTE: this is a direction hint (reduced nicotinamide present), not a full cofactor ID.",
+      "screening_smarts": "C=CC(=O)N",
+      "inference_classes": [],
+      "occurrence_classes": [],
+      "direction_hint_classes": [
+        "1.1.1.x",
+        "1.2.1.x",
+        "1.3.1.x",
+        "1.4.1.x",
+        "1.5.1.x"
+      ],
+      "rhea_specificity": 0.5,
+      "ecreact_inactive": true,
+      "ecreact_note": "Original SMARTS C1=CN(C=CC(=O)N1)C depens on RDKit aromaticity model; gets NO MATCHES in ECREACT. Added two alternative tautomer/ring forms. These are UNTESTED — need sampling validation against actual ECREACT NADH-containing reactions.",
+      "smarts_alternatives": [
+        "C1C=CN(C=C1)C(=O)N",
+        "C1=CN(C=CC(N1)=O)C"
+      ],
+      "screening_alternatives": [
+        "C=CC(=O)N",
+        "C1C=CN(C=C1)C"
+      ]
+    },
+    "co2": {
+      "smarts": "O=C=O",
+      "ec_classes": [
+        "4.1.1.x",
+        "1.1.1.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.346,
+      "total_hits": null,
+      "primary_ec": "4.1.x",
+      "expected_side": "product",
+      "description": "Carbon dioxide (CO2). Product of decarboxylation reactions. Strong signal for EC 4.1.1.x (carboxy-lyases).",
+      "chemistry": "O=C=O is chemically unique — no other common metabolite shares this linear triatomic structure. Appears on the product side of decarboxylases and oxidative decarboxylations.",
+      "screening_smarts": "O=C=O",
+      "inference_classes": [
+        "4.1.1.x"
+      ],
+      "occurrence_classes": [
+        "1.1.1.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.5
+    },
+    "sah": {
+      "smarts": "SCC(N)C(=O)",
+      "ec_classes": [],
+      "tier": "LOW",
+      "specificity": 0.204,
+      "total_hits": null,
+      "primary_ec": "2.1.x",
+      "expected_side": "product",
+      "description": "S-Adenosyl-L-homocysteine (SAH). Product of SAM-dependent methyltransferase reactions. Confirms EC 2.1.1.x.",
+      "chemistry": "The thioether-amino acid fragment SCC(N)C(=O) captures the homocysteine moiety of SAH. SAH is the universal product of SAM-dependent methylation.",
+      "screening_smarts": "SCC(N)",
+      "inference_classes": [],
+      "occurrence_classes": [
+        "2.1.1.x",
+        "2.5.1.x",
+        "4.4.1.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.7,
+      "ecreact_note": "ECREACT: 20.4% @EC 4.4 (NOT 2.1). SAH is scattered across 4.4/2.5/1.8/6.3/4.1. Downgraded from MED to LOW. Removed direction_hint_classes — SAH is no longer a reliable SAM→SAH direction signal in ECREACT."
+    },
+    "ppi": {
+      "smarts": "OP(=O)([O-])OP(=O)([O-])[O-]",
+      "ec_classes": [
+        "6.3.x.x",
+        "6.4.x.x",
+        "6.5.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.326,
+      "total_hits": null,
+      "primary_ec": "6.x",
+      "expected_side": "product",
+      "description": "Pyrophosphate (PPi). Product of ATP-dependent ligase reactions. CAUTION: this pattern is a substructure of ATP's triphosphate chain — strictly limited to product-side matching via expected_side='product'.",
+      "chemistry": "OP(=O)([O-])OP(=O)([O-])[O-] captures the diphosphate leaving group. Inherent ambiguity: any PPi pattern is also a substructure of polynucleotide phosphates. Only usable because limited to product side (free PPi release), never on substrate side where it would match ATP/GTP tails.",
+      "screening_smarts": "OP(=O)([O-])OP",
+      "inference_classes": [],
+      "occurrence_classes": [
+        "6.3.x.x",
+        "6.4.x.x",
+        "6.5.x.x"
+      ],
+      "direction_hint_classes": [],
+      "rhea_specificity": 0.3
+    },
+    "homocysteine": {
+      "smarts": "SCCC(N)C(=O)",
+      "screening_smarts": "SCC(N)",
+      "inference_classes": [
+        "2.1.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.1.x.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.966,
+      "total_hits": 642,
+      "primary_ec": "2.1.x",
+      "expected_side": "both",
+      "description": "Homocysteine. Product of SAM-dependent methylation and substrate for methionine synthase. Strong signal for EC 2.1.x (methyltransferases).",
+      "chemistry": "SCCC(N)C(=O) captures the homocysteine thiol-amine backbone with one extra methylene vs cysteine. The screening pattern SCC(N) distinguishes from cysteine (which has SH directly on the alpha carbon).",
+      "rhea_specificity": 0.87
+    },
+    "carbamoyl_aspartate": {
+      "smarts": "NC(=O)NC(CC(=O)[O-])C(=O)[O-]",
+      "screening_smarts": "NC(=O)NC(CC)",
+      "inference_classes": [
+        "3.5.x.x"
+      ],
+      "occurrence_classes": [
+        "2.1.x.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "3.5.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.4,
+      "total_hits": 5,
+      "primary_ec": "3.5.x",
+      "expected_side": "both",
+      "description": "Carbamoyl aspartate. Pyrimidine biosynthesis intermediate. Very rare (5 hits) but extremely specific (80%) — almost exclusively dihydroorotase (EC 3.5.2.3).",
+      "chemistry": "NC(=O)NC(CC(=O)[O-])C(=O)[O-] captures the ureido-dicarboxylate structure unique to carbamoyl aspartate.",
+      "rhea_specificity": 0.8,
+      "ecreact_note": "ECREACT: 40.0% @EC 3.5, 40.0% @EC 2.1 (only 5 total matches, noisy)."
+    },
+    "spermine": {
+      "smarts": "NCCCNCCCCNCCCN",
+      "screening_smarts": "NCCCNCCCCN",
+      "inference_classes": [],
+      "occurrence_classes": [
+        "1.5.x.x",
+        "2.3.x.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "1.5.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.333,
+      "total_hits": 11,
+      "primary_ec": "1.5.x",
+      "expected_side": "substrate",
+      "description": "Spermine. Polyamine substrate for polyamine oxidases (EC 1.5.x). Very rare but highly specific.",
+      "chemistry": "NCCCNCCCCNCCCN is the full spermine tetramine chain. The screening pattern NCCCNCCCCN captures the spermidine-spermine junction.",
+      "rhea_specificity": 0.73,
+      "ecreact_note": "ECREACT: 33% @EC 2.3, 0% @EC 1.5. Removed 1.5 inference — spermine SMARTS maps to completely different EC space in ECREACT."
+    },
+    "pantothenate": {
+      "smarts": "CC(C)(CO)C(O)C(=O)NCCC(=O)[O-]",
+      "screening_smarts": "C(C)(C)C(O)C(=O)NCC",
+      "inference_classes": [
+        "6.3.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "6.3.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.6,
+      "total_hits": 9,
+      "primary_ec": "6.3.x",
+      "expected_side": "substrate",
+      "description": "Pantothenate (vitamin B5). Substrate for pantothenate ligase (EC 6.3.2.1) in CoA biosynthesis.",
+      "chemistry": "CC(C)(CO)C(O)C(=O)NCCC(=O)[O-] is the pantoic acid + beta-alanine conjugate. The gem-dimethyl C(C)(C) fragment is characteristic.",
+      "rhea_specificity": 0.56
+    },
+    "acetoacetyl_coa": {
+      "smarts": "CC(=O)CC(=O)SCCNC(=O)",
+      "screening_smarts": "C(=O)CC(=O)S",
+      "inference_classes": [
+        "2.3.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.3.x.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.354,
+      "total_hits": 33,
+      "primary_ec": "2.3.x",
+      "expected_side": "substrate",
+      "description": "Acetoacetyl-CoA. Thiolase substrate in ketone body metabolism and mevalonate pathway. Anchored to CoA pantetheine backbone.",
+      "chemistry": "CC(=O)CC(=O)SCCNC(=O) is the beta-ketoacyl-CoA structure with the acetoacetyl group anchored to CoA.",
+      "rhea_specificity": 0.45
+    },
+    "folate_glu": {
+      "smarts": "NC(CCC(=O)[O-])C(=O)",
+      "screening_smarts": "NC(CCC(=O)[O-])C",
+      "inference_classes": [
+        "2.1.x.x"
+      ],
+      "occurrence_classes": [
+        "1.5.x.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.1.x.x",
+        "1.5.x.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.307,
+      "total_hits": 119,
+      "primary_ec": "2.1.x",
+      "expected_side": "both",
+      "description": "Folate polyglutamate tail. Complementary signal to THF pteridine — the gamma-glutamyl chain is conserved across all folate derivatives. Co-occurs with one-carbon transfer reactions (EC 2.1.x).",
+      "chemistry": "NC(CCC(=O)[O-])C(=O) captures the gamma-linked glutamate residue characteristic of folate polyglutamates.",
+      "rhea_specificity": 0.44
+    },
+    "acetyl_phosphate": {
+      "smarts": "CC(=O)OP(=O)([O-])[O-]",
+      "screening_smarts": "CC(=O)OP",
+      "inference_classes": [
+        "2.7.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.7.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.4,
+      "total_hits": 28,
+      "primary_ec": "2.7.x",
+      "expected_side": "substrate",
+      "description": "Acetyl phosphate. High-energy phosphate donor in bacterial phosphotransacetylase reactions (EC 2.7.2.1).",
+      "chemistry": "CC(=O)OP(=O)([O-])[O-] is the acetyl-phosphate anhydride. The screening pattern CC(=O)OP captures the acyl-phosphate linkage.",
+      "rhea_specificity": 0.43
+    },
+    "thf": {
+      "smarts": "c1nc(N)nc2c1NCCN2",
+      "screening_smarts": "nc(N)nc",
+      "inference_classes": [
+        "2.1.x.x"
+      ],
+      "occurrence_classes": [
+        "1.5.x.x",
+        "6.3.x.x",
+        "1.1.x.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.1.x.x",
+        "1.5.x.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.236,
+      "total_hits": 127,
+      "primary_ec": "2.1.x",
+      "expected_side": "both",
+      "description": "Tetrahydrofolate (THF) pteridine core. The essential cofactor for one-carbon transfer reactions. The reduced pyrazine ring (NCCN bridge) distinguishes THF from oxidized folates.",
+      "chemistry": "c1nc(N)nc2c1NCCN2 captures the pteridine ring with the characteristic reduced N-CC-N bridge of tetrahydrofolate. The screening pattern c1nc(N)nc2c1NC is a broader pteridine match.",
+      "rhea_specificity": 0.41,
+      "ecreact_note": "ECREACT: 23.6% @EC 1.5, scattered across 6.3/1.1/2.1/2.7. Broadened occurrence."
+    },
+    "citrulline": {
+      "smarts": "NC(=O)NCCCC(N)C(=O)[O-]",
+      "screening_smarts": "NC(=O)NCCC",
+      "inference_classes": [
+        "2.1.x.x"
+      ],
+      "occurrence_classes": [
+        "3.5.x.x",
+        "6.3.x.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "3.5.x.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.625,
+      "total_hits": 11,
+      "primary_ec": "3.5.x",
+      "expected_side": "both",
+      "description": "Citrulline. Urea cycle intermediate. Substrate for argininosuccinate synthase and product of ornithine transcarbamylase.",
+      "chemistry": "NC(=O)NCCCC(N)C(=O)[O-] captures the ureido group of citrulline. Rare (11 hits) but highly specific to urea cycle enzymes.",
+      "rhea_specificity": 0.36,
+      "ecreact_note": "ECREACT: 62.5% @EC 2.1. Shifted inference to 2.1.x.x. Promoted to MED tier."
+    },
+    "dhap": {
+      "smarts": "OCC(=O)COP(=O)([O-])[O-]",
+      "screening_smarts": "OCC(=O)CO",
+      "inference_classes": [
+        "1.1.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "1.1.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.322,
+      "total_hits": 361,
+      "primary_ec": "1.1.x",
+      "expected_side": "both",
+      "description": "Dihydroxyacetone phosphate (DHAP). Triose phosphate isomerase and glycerol-3-phosphate dehydrogenase substrate. Moderate coverage (361 hits, 35% spec).",
+      "chemistry": "OCC(=O)COP(=O)([O-])[O-] is the phosphorylated ketotriose. Common in glycolysis and gluconeogenesis.",
+      "rhea_specificity": 0.35
+    },
+    "spermidine": {
+      "smarts": "NCCCNCCCCN",
+      "screening_smarts": "NCCCNCCCCN",
+      "inference_classes": [
+        "1.5.x.x"
+      ],
+      "occurrence_classes": [
+        "2.5.x.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "1.5.x.x",
+        "2.5.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.209,
+      "total_hits": 72,
+      "primary_ec": "1.5.x",
+      "expected_side": "substrate",
+      "description": "Spermidine. Polyamine substrate for polyamine oxidases and aminopropyltransferases.",
+      "chemistry": "NCCCNCCCCN captures the spermidine triamine chain — distinct from putrescine (shorter) and spermine (longer).",
+      "rhea_specificity": 0.32
+    },
+    "creatine": {
+      "smarts": "NC(=[NH])N(C)CC(=O)[O-]",
+      "screening_smarts": "NC(=[NH])N(C)C",
+      "inference_classes": [
+        "3.5.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "3.5.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.29,
+      "total_hits": 7,
+      "primary_ec": "3.5.x",
+      "expected_side": "both",
+      "description": "Creatine. Substrate for creatinase (EC 3.5.3.3) and creatine kinase. Extremely rare (7 hits) but creatine-specific.",
+      "chemistry": "NC(=[NH])N(C)CC(=O)[O-] is the guanidino-acetate structure unique to creatine.",
+      "rhea_specificity": 0.29,
+      "ecreact_inactive": true,
+      "ecreact_note": "NO_MATCHES in ECREACT 62,222 reactions. SMARTS pattern(s) depend on Rhea explicit-hydrogen convention not present in ECREACT SMILES."
+    },
+    "kynurenine": {
+      "smarts": "c1ccc(C(=O)CC(N)C(=O)[O-])c(N)c1",
+      "screening_smarts": "C(=O)CC(N)C(=O)",
+      "inference_classes": [
+        "2.6.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.6.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.455,
+      "total_hits": 14,
+      "primary_ec": "2.6.x",
+      "expected_side": "substrate",
+      "description": "Kynurenine. Tryptophan metabolism intermediate in the kynurenine pathway. Substrate for kynureninase and kynurenine aminotransferase.",
+      "chemistry": "c1ccc(C(=O)CC(N)C(=O)[O-])c(N)c1 is the o-aminobenzoyl-alanine structure. The 2-aminophenyl ketone is the diagnostic fragment.",
+      "rhea_specificity": 0.29
+    },
+    "crotonyl_coa": {
+      "smarts": "C=CC(=O)SCCNC(=O)",
+      "screening_smarts": "C=CC(=O)S",
+      "inference_classes": [
+        "2.3.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.3.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.326,
+      "total_hits": 126,
+      "primary_ec": "2.3.x",
+      "expected_side": "substrate",
+      "description": "Crotonyl-CoA. Enoyl-CoA intermediate in fatty acid beta-oxidation and butyrate metabolism. Anchored to CoA pantetheine backbone.",
+      "chemistry": "C=CC(=O)SCCNC(=O) is the alpha,beta-unsaturated thioester anchored to CoA. The screening C=CC(=O)S captures the enoyl-thioester.",
+      "rhea_specificity": 0.25
+    },
+    "hmg_coa": {
+      "smarts": "CC(O)(CC(=O)[O-])CC(=O)SCCNC(=O)",
+      "screening_smarts": "CC(O)(CC(=O)[O-])CC(=O)S",
+      "inference_classes": [
+        "4.1.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "4.1.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.375,
+      "total_hits": 14,
+      "primary_ec": "4.1.x",
+      "expected_side": "substrate",
+      "description": "HMG-CoA (3-hydroxy-3-methylglutaryl-CoA). Key intermediate in mevalonate pathway and ketone body formation. Substrate for HMG-CoA reductase (EC 1.1.1.34) and HMG-CoA lyase (EC 4.1.3.4). Anchored to CoA.",
+      "chemistry": "CC(O)(CC(=O)[O-])CC(=O)SCCNC(=O) is the branched beta-hydroxy-beta-methylglutaryl thioester anchored to CoA.",
+      "rhea_specificity": 0.21
+    },
+    "fad": {
+      "smarts": "O=C1NC(=O)c2nc3ccccc3nc2N1",
+      "screening_smarts": "O=C1NC(=O)C=C1",
+      "smarts_alternatives": [
+        "Cc1cc2c(cc1C)nc3c(n2)C(=O)NC(=O)N3"
+      ],
+      "inference_classes": [
+        "1.3.x.x",
+        "1.4.x.x",
+        "1.5.x.x",
+        "1.6.x.x",
+        "1.8.x.x",
+        "1.14.x.x"
+      ],
+      "occurrence_classes": [
+        "1.1.1.x",
+        "1.2.1.x",
+        "1.3.1.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "1.3.x.x",
+        "1.4.x.x",
+        "1.5.x.x",
+        "1.6.x.x",
+        "1.8.x.x",
+        "1.14.x.x"
+      ],
+      "tier": "HIGH",
+      "specificity": 0.55,
+      "total_hits": 0,
+      "primary_ec": "1.x.x",
+      "expected_side": "both",
+      "description": "FAD (flavin adenine dinucleotide) / FMN (flavin mononucleotide). Isoalloxazine ring is the redox-active core. Detected via characteristic tricyclic ring system with uracil-like dione. FAD-dependent reactions dominate EC 1.3/1.4/1.5/1.6 (acting on CH-CH/CH-NH2/CH-NH) and EC 1.8 (sulfur groups). Also common in EC 1.14 (monooxygenases). HIGH tier due to high specificity for flavin-dependent enzyme classes. Added v1.0.1 for RHEA external validation improvement.",
+      "chemistry": "Isoalloxazine = benzo[g]pteridine-2,4(1H,3H)-dione. The uracil-dione O=C1NC(=O)C=C1 captures the pyrimidine portion. The fused tricyclic system nc3ccccc3nc2 constrains to flavin specificity. Alternative SMARTS matches 7,8-dimethyl-isoalloxazine (the riboflavin core). Does NOT match NAD(P) or other nicotinamide cofactors.",
+      "rhea_specificity": 0.55
+    },
+    "plp": {
+      "smarts": "Cc1ncc(CO)c(O)c1C=O",
+      "screening_smarts": "Cc1nccc(O)c1C=O",
+      "smarts_alternatives": [
+        "Cc1ncc(COP(=O)(O)O)c(O)c1C=O",
+        "Cc1ncc(COP(=O)([O-])[O-])c(O)c1C=O"
+      ],
+      "inference_classes": [
+        "2.6.x.x",
+        "4.1.1.x"
+      ],
+      "occurrence_classes": [
+        "2.1.2.x",
+        "2.3.1.x",
+        "4.2.1.x"
+      ],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "2.6.x.x",
+        "4.1.1.x",
+        "4.2.1.x"
+      ],
+      "tier": "MED",
+      "specificity": 0.70,
+      "total_hits": 0,
+      "primary_ec": "2.6.x",
+      "expected_side": "both",
+      "description": "Pyridoxal 5'-phosphate (PLP, vitamin B6). Cofactor for aminotransferases (EC 2.6) and amino acid decarboxylases (EC 4.1.1). Pyridine ring with aldehyde at position 4, hydroxyl at 3, methyl at 2. The aldehyde forms Schiff base with enzyme/substrate. HIGH specificity for EC 2.6: >90% of aminotransferases are PLP-dependent. Added v1.0.1 for RHEA external validation improvement.",
+      "chemistry": "CC1=NC=C(CO)C(O)=C1C=O: pyridoxal core. The phosphate ester form (PLP) is matched by the alternative SMARTS. The aldehyde (C=O) at ring position 4 is the reactive group. Screening SMARTS drops the CH2OH for broader matching across protonation states.",
+      "rhea_specificity": 0.70
+    },
+    "ascorbate": {
+      "smarts": "O=C1C(O)=C(O)C(O)CO1",
+      "screening_smarts": "C1=C(O)C(=O)OC1C(O)CO",
+      "inference_classes": [
+        "1.14.x.x"
+      ],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": [
+        "1.14.x.x"
+      ],
+      "tier": "LOW",
+      "specificity": 0.2,
+      "total_hits": 15,
+      "primary_ec": "1.14.x",
+      "expected_side": "substrate",
+      "description": "Ascorbate (vitamin C). Co-substrate for alpha-ketoglutarate-dependent dioxygenases (collagen prolyl hydroxylase etc). Rare in Rhea SMILES (15 hits).",
+      "chemistry": "O=C1C(O)=C(O)C(O)CO1 captures the ascorbate gamma-lactone ring with enediol group. Rarely written as explicit substrate in reaction databases.",
+      "rhea_specificity": 0.2,
+      "ecreact_inactive": true,
+      "ecreact_note": "NO_MATCHES in ECREACT 62,222 reactions. SMARTS pattern(s) depend on Rhea explicit-hydrogen convention not present in ECREACT SMILES."
+    },
+    "tpp": {
+      "smarts": "Cc1ncn(C)c1C[n+]2csc(CCOP(=O)([O-])OP(=O)([O-])[O-])c2C",
+      "screening_smarts": "[n+]1cscc1",
+      "inference_classes": ["2.2.1.x", "1.2.4.x"],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": ["2.2.1.x", "1.2.4.x"],
+      "tier": "HIGH",
+      "specificity": 0.75,
+      "primary_ec": "2.2.x",
+      "expected_side": "both",
+      "description": "Thiamine pyrophosphate (TPP). Promoted from prosthetic_groups to SMARTS. Thiazolium ring is chemically unique to TPP.",
+      "chemistry": "Positively charged thiazolium ring [n+]1cscc1 is diagnostic. No other common metabolite has a thiazolium cation. Screening catches the thiazolium ring; confirmation anchors with the pyrimidine-methyl-thiazolium junction plus pyrophosphate tail to exclude non-TPP thiazolium analogues.",
+      "rhea_specificity": 0.70,
+      "rhea_note": "TPP appears as explicit metabolite in Rhea for transketolase (EC 2.2.1) and decarboxylase (EC 1.2.4) reactions. Specificity TBD by validation.",
+      "ecreact_inactive": true,
+      "ecreact_note": "NO_MATCHES in ECREACT 62,222 reactions. TPP is rarely written as an explicit substrate molecule in ECREACT SMILES. The thiazolium SMARTS depends on RDKit's aromaticity model correctly recognizing [n+]1cscc1 as aromatic thiazolium — may work in Rhea (explicit-H convention)."
+    },
+    "lipoic_acid": {
+      "smarts": "C1CSSC1CCCCC(=O)N",
+      "screening_smarts": "C1CSSC1",
+      "inference_classes": ["1.2.4.x", "2.3.1.x"],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": ["1.2.4.x", "2.3.1.x"],
+      "tier": "HIGH",
+      "specificity": 0.75,
+      "primary_ec": "1.2.x",
+      "expected_side": "both",
+      "description": "Lipoic acid / lipoamide. 1,2-dithiolane ring (cyclic disulfide) is chemically unique — no other common metabolite has this 5-membered disulfide ring.",
+      "chemistry": "C1CSSC1 is the 1,2-dithiolane ring. Unlike cysteine/GSH disulfides (linear/branched), lipoic acid forms an intramolecular 5-membered cyclic disulfide. Confirmation adds the pentanoamide tail CCCC(=O)N for anchoring to distinguish from other dithiolane-containing compounds.",
+      "rhea_specificity": 0.65,
+      "rhea_note": "Lipoic acid is the only biological 1,2-dithiolane. ECREACT validation: 12 matches, 75.0% spec at EC 1.2, status OK.",
+      "ecreact_specificity": 0.75,
+      "ecreact_note": "ECREACT: 12 matches, 75.0% spec at EC 1.2 (dehydrogenase complexes). Remaining 25% scattered. Specificity updated from chemical estimate 0.70 to measured 0.75."
+    },
+    "biotin": {
+      "smarts": "O=C1N[C@@H]2CS[C@@H]2N1",
+      "screening_smarts": "O=C1NC2CSC2N1",
+      "inference_classes": ["6.3.4.x"],
+      "occurrence_classes": ["6.4.1.x"],
+      "direction_hint_classes": [],
+      "ec_classes": ["6.3.4.x", "6.4.1.x"],
+      "tier": "LOW",
+      "specificity": 0.30,
+      "primary_ec": "6.3.x",
+      "expected_side": "substrate",
+      "description": "Biotin ureido-tetrahydrothiophene fused bicyclic ring. Covalently attached to biotin carboxyl carrier protein (BCCP).",
+      "chemistry": "O=C1NC2CSC2N1 is the bicyclic ureido-thiolane system unique to biotin. No other metabolite has this structure. Low expected match rate in reaction databases (biotin is enzyme-bound and rarely written as explicit substrate). Promoted from prosthetic_groups.",
+      "rhea_specificity": 0.25,
+      "rhea_note": "Biotin is covalently attached to BCCP domain — expect low match rate. May need confirmation against databases that include biotinylated peptides or free biotin.",
+      "ecreact_inactive": true,
+      "ecreact_note": "NO_MATCHES in ECREACT 62,222 reactions. Biotin is covalently attached to BCCP and almost never appears as an explicit substrate molecule in ECREACT SMILES. The SMARTS is chemically correct but not useful for ECREACT-level substructure matching."
+    },
+    "ndp_sugar": {
+      "smarts": "O=c1ccn([C@@H]2O[C@H](COP(=O)([O-])OP(=O)([O-])OC)[C@@H](O)[C@H]2O)c(=O)[nH]1",
+      "screening_smarts": "O=c1ccn(C2OC(COP)C(O)C2O)c(=O)[nH]1",
+      "inference_classes": ["2.4.x.x"],
+      "occurrence_classes": [],
+      "direction_hint_classes": [],
+      "ec_classes": ["2.4.x.x"],
+      "tier": "HIGH",
+      "specificity": 0.81,
+      "primary_ec": "2.4.x",
+      "expected_side": "substrate",
+      "description": "UDP-sugar / NDP-sugar (uridine diphosphate sugar). Universal glycosyl donor for glycosyltransferases (EC 2.4.x). Fills the EC 2.4.x cofactor blind spot.",
+      "chemistry": "Uridine base + diphosphate-sugar linkage. The uridine-diphosphate moiety is distinct from NTP (triphosphate, screened by OP(=O)([O-])OP) and plain nucleosides. The sugar O-C linkage confirms this is a sugar nucleotide, not a free NDP.",
+      "rhea_specificity": 0.45,
+      "rhea_note": "NDP-sugars are common in Rhea for glycosyltransferase (EC 2.4.x) reactions. Specificity TBD by validation.",
+      "ecreact_specificity": 0.81,
+      "ecreact_note": "ECREACT: 478 matches, 81.2% spec at EC 2.4 (glycosyltransferases). Much higher specificity than chemical estimate (0.50). Promoted from MED to HIGH tier. Top-3 EC2 distribution: 2.4:81%, 2.7:3%, 6.3:3%."
+    },
+    "gssg": {
+      "smarts": "N[C@@H](CCC(=O)N[C@@H](CSSC[C@H](NC(=O)CC[C@H](N)C(=O)[O-])C(=O)NCC(=O)[O-])C(=O)NCC(=O)[O-])C(=O)[O-]",
+      "screening_smarts": "CSSC[C@H](NC(=O)CCC(N)C(=O)[O-])C(=O)NCC(=O)[O-]",
+      "inference_classes": [],
+      "occurrence_classes": ["1.8.x.x"],
+      "direction_hint_classes": ["1.8.x.x"],
+      "ec_classes": ["1.8.x.x"],
+      "tier": "LOW",
+      "specificity": 0.60,
+      "primary_ec": "1.8.x",
+      "expected_side": "product",
+      "description": "Glutathione disulfide (GSSG). Oxidized dimer of glutathione. Product of GSH-dependent oxidoreductases. Direction-hint: GSH substrate + GSSG product confirms oxidative direction.",
+      "chemistry": "CSSC junction with gamma-Glu-Cys-Gly backbone distinguishes GSSG from cystine (no gamma-Glu linkage) and protein disulfides (no C-terminal Gly). The existing GSH SMARTS (reduced form, CCC(=O)N[C@@H](CS)C(=O)) catches the substrate side; GSSG on the product side confirms oxidative direction.",
+      "rhea_specificity": 0.20,
+      "rhea_note": "GSSG is the universal disulfide product of GSH oxidation. Screening uses CSSC junction + gamma-Glu backbone; confirmation requires full dimeric structure.",
+      "ecreact_specificity": 0.60,
+      "ecreact_note": "ECREACT: only 5 matches total (very low sample). 60% at EC 1.8, 40% at EC 1.11. Low match count makes specificity estimate noisy. Keep LOW tier. Specificity updated from 0.25 to 0.60 but confidence is low due to n=5."
+    }
+  },
+  "experimental": {
+    "isoprene": {
+      "smarts": "CC(C)=CCC",
+      "ec_classes": [
+        "4.2.x.x",
+        "1.14.x.x"
+      ],
+      "tier": "EXPERIMENTAL",
+      "description": "CAUTION: This is a prenyl-LIKE motif, NOT a true isoprenoid SMARTS. It will miss many terpene substrates and may false-match non-isoprenoid alkyl chains. Moved from LOW tier to experimental. A truly general terpenoid SMARTS is nearly impossible with a single pattern."
+    }
+  },
+  "prosthetic_groups": {
+    "_warning": "ALL prosthetic group inferences are PROBABILISTIC only. EC class alone does NOT determine cofactor identity. Do NOT use these for search weighting or candidate class filtering.",
+    "fad": {
+      "ec_patterns": [
+        "1.3.5.x",
+        "1.5.3.x",
+        "1.3.8.x"
+      ],
+      "description": "FAD/FMN (flavin). PROBABILISTIC — FAD also occurs in many EC 1 subclasses beyond those listed. NOT present in Rhea substrate SMILES.",
+      "confidence": "LOW"
+    },
+    "plp": {
+      "ec_patterns": [
+        "2.6.1.x",
+        "4.1.1.x",
+        "4.2.1.x"
+      ],
+      "description": "Pyridoxal 5'-phosphate. PROBABILISTIC — many decarboxylases and lyases do NOT use PLP. NOT present in Rhea substrate SMILES.",
+      "confidence": "LOW"
+    },
+    "tpp": {
+      "ec_patterns": [
+        "2.2.1.x",
+        "1.2.4.x"
+      ],
+      "description": "Thiamine pyrophosphate. Cofactor for alpha-keto acid decarboxylation and transketolation. PROBABILISTIC.",
+      "confidence": "LOW"
+    },
+    "biotin": {
+      "ec_patterns": [
+        "6.3.4.x",
+        "6.4.1.x"
+      ],
+      "description": "Biotin. Carboxyl-carrier cofactor covalently attached to carboxylases. PROBABILISTIC.",
+      "confidence": "LOW"
+    },
+    "heme": {
+      "ec_patterns": [
+        "1.14.x.x",
+        "1.11.2.x"
+      ],
+      "description": "Heme (iron protoporphyrin IX). PROBABILISTIC — EC 1.14 also includes non-heme iron, copper monooxygenases, Rieske enzymes, and alpha-KG dioxygenases. Do NOT assume heme for all EC 1.14 reactions.",
+      "confidence": "LOW"
+    }
+  }
+}

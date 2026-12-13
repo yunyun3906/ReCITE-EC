@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the version of ReCITE-EC used in your analysis and acknowledge the sources of your reaction data."
+title: "ReCITE-EC"
+type: software
+authors:
+  - name: "ReCITE-EC contributors"
+version: "1.0.2"
+repository-code: "https://github.com/yunyun3906/ReCITE-EC"
+license: CC-BY-4.0
+abstract: "ReCITE-EC ranks three-level Enzyme Commission classes for chemical reactions. Each prediction includes a supporting reference reaction and the classifier adjustment."
+keywords:
+  - enzyme classification
+  - reaction informatics
+  - computational chemistry

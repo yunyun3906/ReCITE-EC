@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recite-ec"
+version = "1.0.2"
+description = "Evidence-based EC3 ranking for chemical reactions"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "CC-BY-4.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+  "numpy==2.2.6", "rdkit==2026.9.1", "faiss-cpu==1.15.1", "drfp==0.3.7"
+]
+
+[project.optional-dependencies]
+train = ["scikit-learn==1.6.1","scipy==1.15.3"]
+
+[project.urls]
+Repository = "https://github.com/yunyun3906/ReCITE-EC"
+Issues = "https://github.com/yunyun3906/ReCITE-EC/issues"
+
+[project.scripts]
+recite-ec = "recite_ec.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"recite_ec" = ["assets.json"]
+"recite_ec.chem" = ["cofactor_library.json"]

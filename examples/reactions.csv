@@ -1,0 +1,4 @@
+id,smiles
+oxidation,CCO>>CC=O
+hydrolysis,CC(=O)OC.O>>CC(=O)O.CO
+isomerization,CC(=O)C(O)CO>>CC(O)C(=O)CO
