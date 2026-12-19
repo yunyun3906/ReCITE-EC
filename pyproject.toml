@@ -8,8 +8,8 @@ version = "1.0.2"
 description = "Evidence-based EC3 ranking for chemical reactions"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = "CC-BY-4.0"
-license-files = ["LICENSE", "NOTICE"]
+license = "Apache-2.0 AND CC-BY-4.0"
+license-files = ["LICENSE", "NOTICE", "docs/CC-BY-4.0.txt"]
 dependencies = [
   "numpy==2.2.6", "rdkit==2026.9.1", "faiss-cpu==1.15.1", "drfp==0.3.7"
 ]

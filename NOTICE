@@ -2,14 +2,17 @@ ReCITE-EC
 Copyright (c) 2026 ReCITE-EC contributors
 https://github.com/yunyun3906/ReCITE-EC
 
-The code and documentation of ReCITE-EC are released under Creative
-Commons Attribution 4.0 International (CC BY 4.0). See LICENSE or
-https://creativecommons.org/licenses/by/4.0/.
+The ReCITE-EC source code is licensed under the Apache License,
+Version 2.0. See LICENSE or https://www.apache.org/licenses/LICENSE-2.0.
 
-When sharing or adapting this work, credit the contributors, provide
-a link to the project and license, indicate changes, and retain the
-applicable notices. The pretrained model and the reaction template
-database are distributed separately under their own terms.
+The README and project documentation are licensed under Creative
+Commons Attribution 4.0 International (CC BY 4.0). See
+docs/CC-BY-4.0.txt or https://creativecommons.org/licenses/by/4.0/.
+When sharing the documentation, credit the ReCITE-EC contributors,
+link to the project and license, and indicate changes.
+
+The pretrained classifier and reference database are distributed
+separately. Their terms are described in the model distribution.
 
 The following copyright and permission notice is preserved from an
 earlier revision for the material originally distributed under its terms.

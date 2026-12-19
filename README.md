@@ -75,10 +75,27 @@ recite-ec predict --model results/my-model --reaction "CCO>>CC=O"
 
 Use a new directory for the model. Training on your own data requires no pretrained archive.
 
-## License and citation
+## License
 
-The ReCITE-EC code and documentation are released under [CC BY 4.0](LICENSE). Please credit the contributors, link to the [project](https://github.com/yunyun3906/ReCITE-EC) and the [license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes. See [NOTICE](NOTICE) for attribution details.
+| Component | Terms |
+| --- | --- |
+| ReCITE-EC source code | [Apache License 2.0](LICENSE) |
+| README and project documentation | [Creative Commons Attribution 4.0 International](docs/CC-BY-4.0.txt) |
+| Reaction template database (separate archive) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) applies to the contributors' rights in the collection. Individual records may carry additional terms. |
+| Pretrained classifier weights (separate archive) | Consult the [model distribution terms](docs/DATA.md#rights-and-attribution) before use or redistribution. |
 
-The reaction template database is licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) to the extent of the contributors' rights in the collection. Individual records and classifier weights have [separate terms](docs/DATA.md#rights-and-attribution).
+See [NOTICE](NOTICE) for credits and earlier copyright notices. The [data provenance guide](docs/DATA.md) lists the sources of the reference reactions.
 
-For research use, cite the [software version](CITATION.cff) and the sources of the reaction data you used.
+## Citation
+
+If you use ReCITE-EC in your research, cite the software version you used and acknowledge the sources of your reaction data.
+
+**Software**
+
+> ReCITE-EC contributors. *ReCITE-EC* (version 1.0.2) [Computer software]. GitHub. https://github.com/yunyun3906/ReCITE-EC
+
+For a machine-readable citation, see [CITATION.cff](CITATION.cff).
+
+**Pretrained model and reaction template database**
+
+Zenodo has reserved DOI `10.5281/zenodo.25183218` for the model and database. The record is unpublished. Once it is public, cite the Zenodo record separately if you used these files.
