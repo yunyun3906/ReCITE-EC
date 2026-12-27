@@ -10,7 +10,7 @@ Use 64-bit CPython 3.12. From the repository root, create a virtual environment 
 python -m pip install .
 ```
 
-**Pretrained model.** The archive is separate from this repository. A public download link will be added once redistribution permissions are confirmed.
+**Pretrained model.** Zenodo has reserved DOI `10.5281/zenodo.25183218` for the pretrained model and reaction template database. The archive is not yet publicly available.
 
 If you have an authorized copy of `recite-ec-model-v1.0.2.zip`, place it in an `assets` directory next to the repository. The setup command verifies the [archive checksum](src/recite_ec/assets.json) and extracts the files to `data/models/integrated`. See [model files and provenance](docs/DATA.md) for details.
 
@@ -85,17 +85,3 @@ Use a new directory for the model. Training on your own data requires no pretrai
 | Pretrained classifier weights (separate archive) | Consult the [model distribution terms](docs/DATA.md#rights-and-attribution) before use or redistribution. |
 
 See [NOTICE](NOTICE) for credits and earlier copyright notices. The [data provenance guide](docs/DATA.md) lists the sources of the reference reactions.
-
-## Citation
-
-If you use ReCITE-EC in your research, cite the software version you used and acknowledge the sources of your reaction data.
-
-**Software**
-
-> ReCITE-EC contributors. *ReCITE-EC* (version 1.0.2) [Computer software]. GitHub. https://github.com/yunyun3906/ReCITE-EC
-
-For a machine-readable citation, see [CITATION.cff](CITATION.cff).
-
-**Pretrained model and reaction template database**
-
-Zenodo has reserved DOI `10.5281/zenodo.25183218` for the model and database. The record is unpublished. Once it is public, cite the Zenodo record separately if you used these files.
