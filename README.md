@@ -75,6 +75,33 @@ recite-ec predict --model results/my-model --reaction "CCO>>CC=O"
 
 Use a new directory for the model. Training on your own data requires no pretrained archive.
 
+## Citation
+
+If you use ReCITE-EC in your research, please cite the following preprint.
+
+> Yunjiang Duan, Yiming Shi, Yilei Han, Guoqiang Jiang, Zheng Liu & Diannan Lu (2026).
+> [ReCITE-EC: Multi-view reaction retrieval and substructure learning for traceable enzyme class prediction from chemical reactions](https://www.biorxiv.org/content/10.64898/2026.12.27.776963v1).
+> *bioRxiv*, version 1. DOI `10.64898/2026.12.27.776963`.
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{duan2026reciteec,
+  author  = {Duan, Yunjiang and Shi, Yiming and Han, Yilei and
+             Jiang, Guoqiang and Liu, Zheng and Lu, Diannan},
+  title   = {{ReCITE-EC}: Multi-view reaction retrieval and substructure learning
+             for traceable enzyme class prediction from chemical reactions},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.12.27.776963},
+  url     = {https://www.biorxiv.org/content/10.64898/2026.12.27.776963v1},
+  note    = {Preprint, version 1}
+}
+```
+
+</details>
+
 ## License
 
 | Component | Terms |

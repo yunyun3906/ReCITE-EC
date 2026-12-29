@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the version of ReCITE-EC used in your analysis and acknowledge the sources of your reaction data."
+message: "If you use ReCITE-EC in your research, please cite the bioRxiv preprint below and acknowledge the sources of your reaction data."
 title: "ReCITE-EC"
 type: software
 authors:
@@ -12,3 +12,25 @@ keywords:
   - enzyme classification
   - reaction informatics
   - computational chemistry
+preferred-citation:
+  type: article
+  title: "ReCITE-EC: Multi-view reaction retrieval and substructure learning for traceable enzyme class prediction from chemical reactions"
+  authors:
+    - family-names: Duan
+      given-names: Yunjiang
+    - family-names: Shi
+      given-names: Yiming
+    - family-names: Han
+      given-names: Yilei
+    - family-names: Jiang
+      given-names: Guoqiang
+    - family-names: Liu
+      given-names: Zheng
+    - family-names: Lu
+      given-names: Diannan
+  journal: bioRxiv
+  year: 2026
+  date-published: "2026-12-28"
+  doi: "10.64898/2026.12.27.776963"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.27.776963v1"
+  notes: "Preprint, version 1"
